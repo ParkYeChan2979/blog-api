@@ -3,3 +3,11 @@ node_modules
 .env
 
 /generated/prisma
+
+# Prisma AI 에이전트 스킬 동기화 찌꺼기 (프로젝트 실행과 무관)
+.agents/
+.claude/
+.cursor/
+.windsurf/
+.devin/
+skills-lock.json
