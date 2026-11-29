@@ -1,6 +1,11 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
+import { Request, Response, NextFunction } from 'express';
 
-function authenticateToken(req, res, next) {
+export interface AuthRequest extends Request {
+    user?: { userId: number };
+}
+
+function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
@@ -12,9 +17,9 @@ function authenticateToken(req, res, next) {
         if (err) {
             return res.status(403).json({ message: '토큰이 유효하지 않아요' });
         }
-        req.user = decoded;
+        req.user = decoded as { userId: number };
         next();
     });
 }
 
-module.exports = authenticateToken;
+export default authenticateToken;

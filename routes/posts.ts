@@ -1,51 +1,57 @@
-const authenticateToken = require('../middleware/auth');
-const express = require('express');
-const router = express.Router();
-const prisma = require('../prisma');
+import express, { Request, Response } from 'express';
+import authenticateToken, { AuthRequest } from '../middleware/auth';
+import prisma from '../prisma';
 
-router.get('/', async (req, res) => {
+const router = express.Router();
+
+router.get('/', async (req: Request, res: Response) => {
     try {
         const posts = await prisma.posts.findMany({
             orderBy: { id: 'desc' }
         });
         res.json(posts);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const post = await prisma.posts.findUnique({
             where: { id: Number(id) }
         })
         res.json(post);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.post('/', authenticateToken, async (req, res) => {
+interface CreatePostBody {
+    title: string;
+    content: string;
+}
+
+router.post('/', authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
-        const { title, content } = req.body;
-        const userId = req.user.userId;
+        const { title, content }: CreatePostBody = req.body;
+        const userId = req.user!.userId;
         const post = await prisma.posts.create({
             data: { title, content, user_id: userId }
         });
         res.status(201).json(post);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.put('/:id', authenticateToken, async (req, res) => {
+router.put('/:id', authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        const { title, content } = req.body;
+        const { title, content }: CreatePostBody = req.body;
 
         const post = await prisma.posts.findUnique({
             where: { id: Number(id) }
@@ -55,7 +61,7 @@ router.put('/:id', authenticateToken, async (req, res) => {
             return res.status(404).json({ message: '게시글을 찾을 수 없어요' });
         }
 
-        if (post.user_id !== req.user.userId) {
+        if (post.user_id !== req.user!.userId) {
             return res.status(403).json({ message: '본인 글만 수정할 수 있어요' });
         }
 
@@ -64,13 +70,13 @@ router.put('/:id', authenticateToken, async (req, res) => {
             data: { title, content }
         });
         res.json(updated);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.delete('/:id', authenticateToken, async (req, res) => {
+router.delete('/:id', authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
 
@@ -82,7 +88,7 @@ router.delete('/:id', authenticateToken, async (req, res) => {
             return res.status(404).json({ message: '게시글을 찾을 수 없어요' });
         }
 
-        if (post.user_id !== req.user.userId) {
+        if (post.user_id !== req.user!.userId) {
             return res.status(403).json({ message: '본인 글만 삭제할 수 있어요' });
         }
 
@@ -90,13 +96,13 @@ router.delete('/:id', authenticateToken, async (req, res) => {
             where: { id: Number(id) }
         });
         res.json({ message: '삭제됐어요' });
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.get('/:id/tags', async (req, res) => {
+router.get('/:id/tags', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const postsTags = await prisma.posts_tags.findMany({
@@ -105,16 +111,20 @@ router.get('/:id/tags', async (req, res) => {
         });
         const tags = postsTags.map(pt => pt.tags);
         res.json(tags);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.post('/:id/tags', authenticateToken, async (req, res) => {
+interface AddTagBody {
+    tag_id: number;
+}
+
+router.post('/:id/tags', authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        const { tag_id } = req.body;
+        const { tag_id }: AddTagBody = req.body;
 
         const post = await prisma.posts.findUnique({
             where: { id: Number(id) }
@@ -124,7 +134,7 @@ router.post('/:id/tags', authenticateToken, async (req, res) => {
             return res.status(404).json({ message: '게시물을 찾을 수 없어요' });
         }
 
-        if (post.user_id !== req.user.userId) {
+        if (post.user_id !== req.user!.userId) {
             return res.status(403).json({ message: '본인 글에만 태그를 추가할 수 있어요' });
         }
 
@@ -132,13 +142,13 @@ router.post('/:id/tags', authenticateToken, async (req, res) => {
             data: { post_id: Number(id), tag_id }
         });
         res.status(201).json(linked);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.delete('/:id/tags/:tagId', authenticateToken, async (req, res) => {
+router.delete('/:id/tags/:tagId', authenticateToken, async (req: AuthRequest, res: Response) => {
     try {
         const { id, tagId } = req.params;
         
@@ -150,7 +160,7 @@ router.delete('/:id/tags/:tagId', authenticateToken, async (req, res) => {
             return res.status(404).json({ message: '게시물을 찾을 수 없어요' });
         }
 
-        if (post.user_id !== req.user.userId) {
+        if (post.user_id !== req.user!.userId) {
             return res.status(403).json({ message: '본인 글의 태그만 삭제할 수 있어요' });
         }
 
@@ -163,10 +173,10 @@ router.delete('/:id/tags/:tagId', authenticateToken, async (req, res) => {
             }
         });
         res.json({ message: '삭제했어요' });
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-module.exports = router;
+export default router;

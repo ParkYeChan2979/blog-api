@@ -1,31 +1,36 @@
-const authenticateToken = require('../middleware/auth');
-const express = require('express');
-const router = express.Router();
-const prisma = require('../prisma');
+import express, { Request, Response } from 'express';
+import authenticateToken from '../middleware/auth';
+import prisma from '../prisma';
 
-router.get('/', async (req, res) => {
+const router = express.Router();
+
+router.get('/', async (req: Request, res: Response) => {
     try {
         const tags = await prisma.tags.findMany({
             orderBy: { id: 'desc' }
         });
         res.json(tags);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-router.post('/', authenticateToken, async (req, res) => {
+interface CreateTagBody {
+    name: string;
+}
+
+router.post('/', authenticateToken, async (req: Request, res: Response) => {
     try {
-        const { name } = req.body;
+        const { name }: CreateTagBody = req.body;
         const tag = await prisma.tags.create({
             data: { name }
         });
         res.status(201).json(tag);
-    } catch (err) {
+    } catch (err: any) {
         console.error(err.message);
         res.status(500).json({ message: '서버에 문제가 생겼어요' });
     }
 });
 
-module.exports = router;
+export default router;

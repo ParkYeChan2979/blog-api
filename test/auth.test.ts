@@ -1,6 +1,6 @@
-const request = require('supertest');
-const app = require('../app');
-const prisma = require('../prisma');
+import request from 'supertest';
+import app from '../app';
+import prisma from '../prisma';
 
 const testUser = { username: 'jesttestuser', password: 'test1234' };
 

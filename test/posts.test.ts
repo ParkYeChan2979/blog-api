@@ -1,13 +1,13 @@
-const request = require('supertest');
-const app = require('../app');
-const prisma = require('../prisma');
+import request from 'supertest';
+import app from '../app';
+import prisma from '../prisma';
 
 const owner = { username: 'jesttestowner', password: 'test1234' };
 const stranger = { username: 'jestteststranger', password: 'test1234' };
 
-let ownerToken;
-let strangerToken;
-let postId;
+let ownerToken: string;
+let strangerToken: string;
+let postId: number;
 
 beforeAll(async () => {
     await prisma.posts.deleteMany({ where: { title: 'Jest 테스트 게시글' } });
